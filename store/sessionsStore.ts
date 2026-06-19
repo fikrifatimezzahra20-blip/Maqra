@@ -11,6 +11,7 @@ interface SessionsState {
   saveSession: (session: ReadingSession) => void;
 }
 
+
 export const useSessionsStore = create<SessionsState>((set) => ({
   sessions: [],
   isLoading: true,

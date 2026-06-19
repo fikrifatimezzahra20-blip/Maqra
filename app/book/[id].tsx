@@ -13,29 +13,26 @@ import Animated, {
 } from 'react-native-reanimated';
 import { tokens } from '../../theme/tokens';
 import { useBookDetailsLogic } from '../../hooks/useBookDetailsLogic';
-
-
+import { useTimerStore } from '../../store/timerStore';
 
 const { width } = Dimensions.get('window');
 
 export default function BookDetailsScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
-  
   const { book } = useBookDetailsLogic(id);
+  const { startTimer } = useTimerStore();
 
   // 3D Page Turn Animation
   const rotateY = useSharedValue(-90);
   const opacity = useSharedValue(0);
 
   useEffect(() => {
-    // Unfold like a book page on mount
     rotateY.value = withSpring(0, { damping: 14, stiffness: 80, mass: 0.9 });
     opacity.value = withTiming(1, { duration: 300 });
   }, []);
 
   const handleClose = () => {
-    // Fold back up quickly
     rotateY.value = withTiming(-90, { duration: 250 });
     opacity.value = withTiming(0, { duration: 250 });
     setTimeout(() => {
@@ -43,7 +40,12 @@ export default function BookDetailsScreen() {
     }, 250);
   };
 
-
+  const handleStartReading = () => {
+    if (book) {
+      startTimer(book.id);
+      router.back();
+    }
+  };
 
   const animatedCardStyle = useAnimatedStyle(() => {
     const skewYAngle = interpolate(
@@ -52,7 +54,6 @@ export default function BookDetailsScreen() {
       [0, -5, 0],
       Extrapolation.CLAMP
     );
-
     return {
       transformOrigin: '0% 50%',
       transform: [
@@ -71,14 +72,12 @@ export default function BookDetailsScreen() {
       [0, 0.15, 0],
       Extrapolation.CLAMP
     );
-    
     const translateX = interpolate(
       rotateY.value,
       [-90, 0],
       [-width * 0.8, width * 0.5],
       Extrapolation.CLAMP
     );
-
     return {
       opacity: shadowOpacity,
       transform: [{ translateX }],
@@ -94,7 +93,7 @@ export default function BookDetailsScreen() {
   return (
     <View style={styles.overlay}>
       <Animated.View style={[styles.cardContainer, animatedCardStyle]}>
-        
+
         {/* Floating Top-Left Zellige Ornament */}
         <View style={[styles.floatingZellige, styles.topLeft]}>
           <MaterialCommunityIcons name="octagram" size={160} color={tokens.colors.majorelle} style={styles.ornamentBase} />
@@ -115,7 +114,7 @@ export default function BookDetailsScreen() {
           </Pressable>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-            
+
             <View style={styles.headerRow}>
               <View style={styles.coverWrapper}>
                 <Image source={book.cover} style={styles.cover} contentFit="cover" />
@@ -124,7 +123,6 @@ export default function BookDetailsScreen() {
                 <Text style={styles.category}>{book.category || 'Book'}</Text>
                 <Text style={styles.title}>{book.title}</Text>
                 <Text style={styles.author}>{book.author}</Text>
-                
                 <View style={styles.ratingRow}>
                   <MaterialIcons name="star" size={16} color={tokens.colors.gold} />
                   <MaterialIcons name="star" size={16} color={tokens.colors.gold} />
@@ -149,7 +147,7 @@ export default function BookDetailsScreen() {
 
             <View style={styles.progressContainer}>
               <View style={styles.progressHeader}>
-                <Text style={styles.progressText}>{book.currentPage || 0} / {book.pages || 0} pages read</Text>
+                <Text style={styles.progressText}>{safeCurrentPage} / {safePages} pages read</Text>
                 <Text style={styles.progressPercent}>{progressPercent}%</Text>
               </View>
               <View style={styles.progressBarBg}>
@@ -157,7 +155,11 @@ export default function BookDetailsScreen() {
               </View>
             </View>
 
-
+            {/* Start Reading Button */}
+            <Pressable style={styles.startReadingBtn} onPress={handleStartReading}>
+              <MaterialIcons name="menu-book" size={22} color={tokens.colors.surface} />
+              <Text style={styles.startReadingText}>Start Reading</Text>
+            </Pressable>
 
             {book.description && (
               <View style={styles.section}>
@@ -228,12 +230,12 @@ const styles = StyleSheet.create({
   topLeft: {
     top: -55,
     left: -50,
-    transform: [{ rotate: '22deg' }]
+    transform: [{ rotate: '22deg' }],
   },
   topRight: {
     top: -45,
     right: -45,
-    transform: [{ rotate: '15deg' }]
+    transform: [{ rotate: '15deg' }],
   },
   ornamentBase: {
     position: 'absolute',
@@ -283,7 +285,7 @@ const styles = StyleSheet.create({
   category: {
     fontFamily: 'Manrope_600SemiBold',
     fontSize: tokens.typography.sizes.xs,
-    color: tokens.colors.primary, 
+    color: tokens.colors.primary,
     textTransform: 'uppercase',
     letterSpacing: 1.5,
     marginBottom: 6,
@@ -365,34 +367,21 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.primary,
     borderRadius: 4,
   },
-  actionsContainer: {
+  startReadingBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: tokens.spacing.xl,
-    paddingVertical: tokens.spacing.sm,
-    gap: tokens.spacing.md,
-  },
-  actionBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: tokens.colors.primary,
     justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: tokens.colors.primary,
+    paddingVertical: 14,
+    borderRadius: tokens.borderRadius.md,
+    marginBottom: tokens.spacing.xl,
+    gap: tokens.spacing.sm,
     ...tokens.shadows.soft,
   },
-  actionBtnSecondary: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: tokens.colors.surface,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  actionSpacer: {
-    flex: 1, 
+  startReadingText: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: tokens.typography.sizes.base,
+    color: tokens.colors.surface,
   },
   section: {
     marginBottom: tokens.spacing.lg,
