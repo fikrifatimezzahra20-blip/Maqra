@@ -4,11 +4,15 @@ import { tokens } from '../../theme/tokens';
 
 const FILTERS = ['All', 'Reading', 'Finished', 'Arabic', 'Amazigh', 'English'];
 
-export const HomeFilters = () => (
+export const HomeFilters = ({ activeFilter, onSelectFilter }: { activeFilter: string, onSelectFilter: (f: string) => void }) => (
   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersContainer} contentContainerStyle={styles.filtersContent}>
     {FILTERS.map((filter, index) => (
-      <Pressable key={index} style={[styles.filterPill, index === 0 && styles.filterPillActive]}>
-        <Text style={[styles.filterPillText, index === 0 && styles.filterPillTextActive]}>{filter}</Text>
+      <Pressable 
+        key={index} 
+        style={[styles.filterPill, activeFilter === filter && styles.filterPillActive]} 
+        onPress={() => onSelectFilter(filter)} 
+      >
+        <Text style={[styles.filterPillText, activeFilter === filter && styles.filterPillTextActive]}>{filter}</Text>
       </Pressable>
     ))}
   </ScrollView>

@@ -1,23 +1,28 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { tokens } from '../../theme/tokens';
+import { useAnnualGoalLogic } from '../../hooks/useAnnualGoalLogic';
 
-export const HomeAnnualGoal = () => (
-  <View style={styles.goalCard}>
-    <View style={styles.goalTextContainer}>
-      <Text style={styles.goalTitle}>Annual Reading Goal</Text>
-      <Text style={styles.goalSubtitle}>You're on track!</Text>
-      <Text style={styles.goalProgressText}>12 / 20 books</Text>
-    </View>
-    <View style={styles.circularProgressContainer}>
-      <View style={styles.progressRingBg} />
-      <View style={styles.progressRingFill} />
-      <View style={styles.progressInnerCircle}>
-        <Text style={styles.progressPercent}>60%</Text>
+export const HomeAnnualGoal = () => {
+  const { completedBooks, annualGoal, percentage, subtitle } = useAnnualGoalLogic();
+
+  return (
+    <View style={styles.goalCard}>
+      <View style={styles.goalTextContainer}>
+        <Text style={styles.goalTitle}>Annual Reading Goal</Text>
+        <Text style={styles.goalSubtitle}>{subtitle}</Text> 
+        <Text style={styles.goalProgressText}>{completedBooks} / {annualGoal} books</Text>
+      </View>
+      <View style={styles.circularProgressContainer}>
+        <View style={styles.progressRingBg} />
+        <View style={styles.progressRingFill} />
+        <View style={styles.progressInnerCircle}>
+          <Text style={styles.progressPercent}>{percentage}%</Text>
+        </View>
       </View>
     </View>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   goalCard: {

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Dimensions, Pressable,TextInput } from 'react-native';
 import { Image } from 'expo-image';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -15,24 +16,12 @@ import Animated, {
 import Svg, { Circle } from 'react-native-svg';
 import { tokens } from '../theme/tokens';
 import { ArcFab } from '../components/ArcFab';
+import { useProfileLogic } from '../hooks/useProfileLogic';
 
 const { width } = Dimensions.get('window');
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-// --- MOCK DATA ---
-const USER_DATA = {
-  name: "Fatima Zahra",
-  title: "Master of the Scrolls",
-  photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200&h=200",
-  goal: 50,
-  read: 12,
-  stats: {
-    books: 142,
-    pages: 34500,
-    time: "124h",
-    streak: 14
-  }
-};
+
 
 const CHART_DATA = [
   { month: 'Jan', value: 4 },
@@ -43,32 +32,6 @@ const CHART_DATA = [
   { month: 'Jun', value: 12 }, // Current
 ];
 
-const HISTORY_DATA = [
-  {
-    id: '1',
-    title: 'The Alchemist',
-    cover: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=200',
-    date: 'Today, 2:30 PM',
-    duration: '45 mins',
-    pages: '22 pages'
-  },
-  {
-    id: '2',
-    title: 'Dune',
-    cover: 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=200',
-    date: 'Yesterday',
-    duration: '1h 20m',
-    pages: '45 pages'
-  },
-  {
-    id: '3',
-    title: 'The Art of War',
-    cover: 'https://images.unsplash.com/photo-1614113489855-66422ad300a4?auto=format&fit=crop&q=80&w=200',
-    date: 'Mon, 14 Jun',
-    duration: '30 mins',
-    pages: '15 pages'
-  }
-];
 
 // --- COMPONENTS ---
 
@@ -218,51 +181,85 @@ const HistoryItem = ({ item, index }: any) => {
   );
 };
 
-// --- MAIN SCREEN ---
 
 export default function ProfileScreen() {
+  const { 
+    profile, 
+    readBooks, 
+    totalBooks, 
+    totalPages, 
+    readingTimeHours, 
+    streak, 
+    recentHistory, 
+    handleChangePhoto,
+    handleNameChange 
+  } = useProfileLogic();
+
+  if (!profile) return null;
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar style="dark" />
       
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         
-        {/* Floating Zellige Ornaments */}
         <MaterialCommunityIcons name="octagram" size={140} color={tokens.colors.majorelle} style={[styles.zellige, styles.zelligeLeft]} />
         <MaterialCommunityIcons name="decagram" size={120} color={tokens.colors.tertiary} style={[styles.zellige, styles.zelligeRight]} />
 
-        {/* Profile Header */}
         <View style={styles.header}>
-          <Image source={USER_DATA.photo} style={styles.profilePhoto} />
-          <Text style={styles.userName}>{USER_DATA.name}</Text>
-          <Text style={styles.userTitle}>{USER_DATA.title}</Text>
+          <Pressable onPress={handleChangePhoto}>
+            {profile.photoUrl ? (
+              <Image 
+                source={{ uri: profile.photoUrl }} 
+                style={styles.profilePhoto} 
+              />
+            ) : (
+              <View style={[styles.profilePhoto, { backgroundColor: tokens.colors.primary, justifyContent: 'center', alignItems: 'center' }]}>
+                <MaterialCommunityIcons name="account" size={48} color={tokens.colors.background} />
+              </View>
+            )}
+            
+            <View style={{ position: 'absolute', bottom: 10, right: 0, backgroundColor: tokens.colors.tertiary, borderRadius: 15, padding: 4 }}>
+              <MaterialCommunityIcons name="camera-plus" size={16} color="white" />
+            </View>
+          </Pressable>
+          <TextInput 
+            style={styles.userName} 
+            value={profile.name} 
+            onChangeText={handleNameChange}
+            returnKeyType="done"
+            placeholder="Your Name"
+            placeholderTextColor={tokens.colors.textSecondary}
+          />
+          <Text style={styles.userTitle}>{profile.readerLevel}</Text>
         </View>
 
-        {/* Progress Ring */}
-        <ProgressRing read={USER_DATA.read} goal={USER_DATA.goal} />
+        <ProgressRing read={readBooks} goal={profile.annualGoal} />
 
-        {/* Statistics Grid */}
         <View style={styles.statsGrid}>
-          <StatCard icon="bookshelf" label="Total Books" value={USER_DATA.stats.books} color={tokens.colors.primary} delay={300} />
-          <StatCard icon="file-document-outline" label="Pages Read" value={(USER_DATA.stats.pages).toLocaleString()} color={tokens.colors.majorelle} delay={450} />
-          <StatCard icon="timer-outline" label="Reading Time" value={USER_DATA.stats.time} color={tokens.colors.mint} delay={600} />
-          <StatCard icon="fire" label="Day Streak" value={USER_DATA.stats.streak} color={tokens.colors.gold} delay={750} />
+          <StatCard icon="bookshelf" label="Total Books" value={totalBooks} color={tokens.colors.primary} delay={300} />
+          <StatCard icon="file-document-outline" label="Pages Read" value={totalPages.toLocaleString()} color={tokens.colors.majorelle} delay={450} />
+          <StatCard icon="timer-outline" label="Reading Time" value={`${readingTimeHours}h`} color={tokens.colors.mint} delay={600} />
+          <StatCard icon="fire" label="Day Streak" value={streak} color={tokens.colors.gold} delay={750} />
         </View>
 
-        {/* Monthly Chart */}
         <BarChart />
 
-        {/* Reading History */}
         <View style={styles.historySection}>
           <Text style={styles.sectionTitle}>Recent Sessions</Text>
-          {HISTORY_DATA.map((item, index) => (
-            <HistoryItem key={item.id} item={item} index={index} />
-          ))}
+          {recentHistory.length > 0 ? (
+            recentHistory.map((item, index) => (
+              <HistoryItem key={item.id} item={item} index={index} />
+            ))
+          ) : (
+            <Text style={{ fontFamily: tokens.typography.fonts.body, color: tokens.colors.textSecondary, textAlign: 'center', marginTop: 20 }}>
+              No reading sessions yet. Start reading to see your history!
+            </Text>
+          )}
         </View>
 
       </ScrollView>
 
-      {/* Floating Action Button */}
       <ArcFab />
     </SafeAreaView>
   );

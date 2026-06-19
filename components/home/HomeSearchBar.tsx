@@ -3,20 +3,21 @@ import { View, TextInput, Pressable, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { tokens } from '../../theme/tokens';
 
-export const HomeSearchBar = () => (
+export const HomeSearchBar = ({ value, onChangeText }: { value: string, onChangeText: (text: string) => void }) => (
   <View style={styles.searchContainer}>
     <MaterialIcons name="search" size={20} color={tokens.colors.textSecondary} style={styles.searchIcon} />
     <TextInput 
       style={styles.searchInput} 
-      placeholder="Search books, authors, or genres..." 
+      placeholder="Search books, authors..." 
       placeholderTextColor={tokens.colors.textSecondary}
+      value={value}
+      onChangeText={onChangeText} 
     />
     <Pressable style={styles.filterIconBtn}>
       <MaterialIcons name="tune" size={20} color={tokens.colors.primary} />
     </Pressable>
   </View>
 );
-
 const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',

@@ -1,12 +1,30 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 export const storage = {
   save: async (key: string, value: any) => {
-    // TODO: Implement AsyncStorage.setItem
+    try {
+      const jsonValue = JSON.stringify(value);
+      await AsyncStorage.setItem(key, jsonValue);
+    } catch (e) {
+      console.error("Erreur f tsjal dyal data:", e);
+    }
   },
+
   load: async (key: string) => {
-    // TODO: Implement AsyncStorage.getItem
-    return null;
+    try {
+      const jsonValue = await AsyncStorage.getItem(key);
+      return jsonValue != null ? JSON.parse(jsonValue) : null;
+    } catch (e) {
+      console.error("Erreur f tjbad dyal data:", e);
+      return null;
+    }
   },
+
   remove: async (key: string) => {
-    // TODO: Implement AsyncStorage.removeItem
+    try {
+      await AsyncStorage.removeItem(key);
+    } catch (e) {
+      console.error("Erreur f lmsi7 dyal data:", e);
+    }
   }
 };

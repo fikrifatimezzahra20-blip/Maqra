@@ -2,26 +2,26 @@ import { Book } from '../types/Book';
 import { ReadingSession } from '../types/Session';
 
 export const calculateTotalBooks = (books: Book[]): number => {
-  // TODO: Implement logic
-  return 0;
+  if (!books) return 0;
+  return books.length; 
 };
 
 export const calculateTotalPages = (books: Book[]): number => {
-  // TODO: Implement logic
-  return 0;
+  if (!books) return 0;
+  return books.reduce((total, book) => total + (book.currentPage || 0), 0);
 };
 
 export const calculateCompletedBooks = (books: Book[]): number => {
-  // TODO: Implement logic
-  return 0;
+  if (!books) return 0;
+  const completedBooks = books.filter((book) => book.status === 'Completed');
+  return completedBooks.length;
 };
 
 export const calculateReadingTime = (sessions: ReadingSession[]): number => {
-  // TODO: Implement logic
-  return 0;
+  if (!sessions || sessions.length === 0) return 0;
+  
+  const totalSeconds = sessions.reduce((total, session) => total + (session.duration || 0), 0);
+  
+  return Math.floor(totalSeconds / 60); 
 };
 
-export const calculateStreak = (sessions: ReadingSession[]): number => {
-  // TODO: Implement logic
-  return 0;
-};

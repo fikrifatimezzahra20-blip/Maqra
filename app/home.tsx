@@ -1,31 +1,35 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, Pressable, ScrollView, Image as RNImage } from 'react-native';
-import { Image } from 'expo-image';
+import { View, Text, StyleSheet, FlatList, Image as RNImage, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MaterialIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { tokens } from '../theme/tokens';
 import { BookCard, Book } from '../components/BookCard';
 import { ArcFab } from '../components/ArcFab';
-
 import { HomeHeader } from '../components/home/HomeHeader';
 import { HomeSearchBar } from '../components/home/HomeSearchBar';
 import { HomeAnnualGoal } from '../components/home/HomeAnnualGoal';
 import { HomeStats } from '../components/home/HomeStats';
 import { HomeFilters } from '../components/home/HomeFilters';
 import { useRouter } from 'expo-router';
-import { MOCK_BOOKS } from '../data/books';
-
+import { useHomeLogic } from '../hooks/useHomeLogic';
+ 
 const PATTERN_URL = 'https://www.transparenttextures.com/patterns/cubes.png';
 
 export default function HomeScreen() {
   const router = useRouter();
 
+  const { books, isLoading, searchQuery, setSearchQuery, activeFilter, setActiveFilter } = useHomeLogic();
+
   const handleBookPress = (book: Book) => {
     router.push(`/book/${book.id}`);
   };
 
-
+  if (isLoading) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={tokens.colors.primary} />
+      </View>
+    );
+ }
 
   const renderBookItem = ({ item }: { item: Book }) => (
     <View style={styles.bookGridItem}>
@@ -37,7 +41,6 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar style="dark" />
       
-      {/* Background Pattern Layer */}
       <View style={styles.backgroundLayer}>
         <RNImage
           source={{ uri: PATTERN_URL }}
@@ -47,7 +50,7 @@ export default function HomeScreen() {
       </View>
 
       <FlatList
-        data={MOCK_BOOKS}
+        data={books} 
         keyExtractor={(item) => item.id}
         renderItem={renderBookItem}
         numColumns={2}
@@ -56,16 +59,21 @@ export default function HomeScreen() {
         ListHeaderComponent={
           <>
             <HomeHeader />
-            <HomeSearchBar />
+            <HomeSearchBar 
+              value={searchQuery} 
+              onChangeText={setSearchQuery} 
+            />
             <HomeAnnualGoal />
             <HomeStats />
+            
             <Text style={styles.sectionTitle}>Bookshelf</Text>
-            <HomeFilters />
+            <HomeFilters 
+              activeFilter={activeFilter} 
+              onSelectFilter={setActiveFilter} 
+            />
           </>
         }
       />
-
-      {/* Floating Action Arc Menu */}
       <ArcFab />
 
     </SafeAreaView>
@@ -83,14 +91,13 @@ const styles = StyleSheet.create({
   },
   patternOverlay: {
     ...StyleSheet.absoluteFillObject,
-    opacity: 0.03, // Very subtle zellige pattern
+    opacity: 0.03, 
   },
   listContent: {
-    paddingBottom: 100, // Space for FAB
-    // Removed alignItems: 'center' as it breaks FlatList numColumns
+    paddingBottom: 100, 
   },
   bookGridItem: {
-    flex: 1, // Let FlatList distribute space evenly
+    flex: 1, 
     alignItems: 'center',
     marginBottom: tokens.spacing.xl,
     marginTop: tokens.spacing.sm,
@@ -103,7 +110,6 @@ const styles = StyleSheet.create({
     marginBottom: tokens.spacing.md,
     alignSelf: 'flex-start',
   },
-  // Modal Styles
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',

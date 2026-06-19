@@ -12,7 +12,9 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated';
 import { tokens } from '../../theme/tokens';
-import { MOCK_BOOKS } from '../../data/books';
+import { useBookDetailsLogic } from '../../hooks/useBookDetailsLogic';
+
+
 
 const { width } = Dimensions.get('window');
 
@@ -20,7 +22,7 @@ export default function BookDetailsScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   
-  const book = MOCK_BOOKS.find(b => b.id === id);
+  const { book } = useBookDetailsLogic(id);
 
   // 3D Page Turn Animation
   const rotateY = useSharedValue(-90);
@@ -41,11 +43,7 @@ export default function BookDetailsScreen() {
     }, 250);
   };
 
-  const handleStartReading = () => {
-    if (book) {
-      router.push(`/read/${book.id}`);
-    }
-  };
+
 
   const animatedCardStyle = useAnimatedStyle(() => {
     const skewYAngle = interpolate(
@@ -159,26 +157,7 @@ export default function BookDetailsScreen() {
               </View>
             </View>
 
-            <View style={styles.actionsContainer}>
-              {/* Start Reading Action */}
-              <Pressable style={styles.actionBtn} onPress={handleStartReading}>
-                <MaterialIcons name="menu-book" size={24} color={tokens.colors.surface} />
-              </Pressable>
-              
-              <Pressable style={styles.actionBtnSecondary}>
-                <MaterialIcons name="pause" size={20} color={tokens.colors.textSecondary} />
-              </Pressable>
-              <Pressable style={styles.actionBtnSecondary}>
-                <MaterialIcons name="stop" size={20} color={tokens.colors.textSecondary} />
-              </Pressable>
-              <View style={styles.actionSpacer} />
-              <Pressable style={styles.actionBtnSecondary}>
-                <MaterialIcons name="edit" size={20} color={tokens.colors.textSecondary} />
-              </Pressable>
-              <Pressable style={styles.actionBtnSecondary}>
-                <MaterialIcons name="swap-horiz" size={20} color={tokens.colors.textSecondary} />
-              </Pressable>
-            </View>
+
 
             {book.description && (
               <View style={styles.section}>

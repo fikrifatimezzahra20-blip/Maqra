@@ -1,19 +1,37 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { tokens } from '../../theme/tokens';
+import { useProfileStore } from '../../store/profileStore'; 
 
-export const HomeHeader = () => (
-  <View style={styles.header}>
-    <View>
-      <Text style={styles.greeting}>Welcome back,</Text>
-      <Text style={styles.title}>Your Library</Text>
+export const HomeHeader = () => {
+  const { profile, loadProfile } = useProfileStore();
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  return (
+    <View style={styles.header}>
+      <View>
+        <Text style={styles.greeting}>Welcome back, {profile?.name || 'Reader'}</Text>
+        <Text style={styles.title}>Your Library</Text>
+      </View>
+      <View style={styles.avatarPlaceholder}>
+        {profile?.photoUrl ? (
+          <Image 
+            source={{ uri: profile.photoUrl }} 
+            style={{ width: 48, height: 48, borderRadius: 24 }} 
+            contentFit="cover" 
+          />
+        ) : (
+          <MaterialIcons name="person" size={24} color={tokens.colors.background} />
+        )}
+      </View>
     </View>
-    <View style={styles.avatarPlaceholder}>
-      <MaterialIcons name="person" size={24} color={tokens.colors.background} />
-    </View>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   header: {

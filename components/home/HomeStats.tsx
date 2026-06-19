@@ -1,23 +1,28 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { tokens } from '../../theme/tokens';
+import { useHomeStatsLogic } from '../../hooks/useHomeStatsLogic';
 
-const STATS = [
-  { label: 'Total Books', value: '142' },
-  { label: 'Pages Read', value: '12,450' },
-  { label: 'Finished', value: '4' },
-];
+export const HomeStats = () => {
+  const { totalBooks, totalPages, completedBooks } = useHomeStatsLogic();
 
-export const HomeStats = () => (
-  <View style={styles.statsContainer}>
-    {STATS.map((stat, index) => (
-      <View key={index} style={styles.statCard}>
-        <Text style={styles.statValue}>{stat.value}</Text>
-        <Text style={styles.statLabel}>{stat.label}</Text>
-      </View>
-    ))}
-  </View>
-);
+  const DYNAMIC_STATS = [
+    { label: 'Total Books', value: totalBooks.toString() },
+    { label: 'Pages Read', value: totalPages.toString() },
+    { label: 'Finished', value: completedBooks.toString() },
+  ];
+
+  return (
+    <View style={styles.statsContainer}>
+      {DYNAMIC_STATS.map((stat, index) => (
+        <View key={index} style={styles.statCard}>
+          <Text style={styles.statValue}>{stat.value}</Text>
+          <Text style={styles.statLabel}>{stat.label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   statsContainer: {

@@ -1,21 +1,44 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 export const useReadingTimer = () => {
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
+  
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const startTimer = () => {
-    // TODO: Implement timer start logic
+    if (!isRunning) {
+      setIsRunning(true);
+      intervalRef.current = setInterval(() => {
+        setSeconds((prevSeconds) => prevSeconds + 1);
+      }, 1000);
+    }
   };
 
   const pauseTimer = () => {
-    // TODO: Implement timer pause logic
+    if (isRunning) {
+      setIsRunning(false);
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    }
   };
 
   const stopTimer = () => {
-    // TODO: Implement timer stop logic and return total seconds
-    return seconds;
+    pauseTimer(); 
+    const totalSeconds = seconds; 
+    setSeconds(0); 
+    return totalSeconds; 
   };
+
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, []);
 
   return { seconds, isRunning, startTimer, pauseTimer, stopTimer };
 };
