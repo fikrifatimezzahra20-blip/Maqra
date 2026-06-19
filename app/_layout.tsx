@@ -32,6 +32,12 @@ export default function RootLayout() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }} />
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="home" />
+      <Stack.Screen name="profile" options={{ presentation: 'card' }} />
+      <Stack.Screen name="book/[id]" options={{ presentation: 'transparentModal' }} />
+      <Stack.Screen name="add-book" options={{ presentation: 'transparentModal' }} />
+    </Stack>
   );
 }

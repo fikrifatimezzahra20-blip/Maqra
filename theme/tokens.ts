@@ -1,7 +1,10 @@
 export const colors = {
-  primary: '#c2652a', // Burnt sienna
+  primary: '#c2652a', // Burnt sienna / Terracotta
   background: '#faf5ee', // Warm linen
   tertiary: '#8c3c3c', // Dusty rose
+  mint: '#3D8C71', // Mint green
+  majorelle: '#313CA6', // Majorelle Blue
+  gold: '#D4AF37', // Moroccan Gold
   border: 'rgba(216, 208, 200, 0.6)', // Warm border (#d8d0c8 at 60% opacity)
   surface: '#ffffff', // White cards
   surfaceContainerLow: '#faf5ee', // Often same as background in this theme
@@ -17,6 +20,7 @@ export const typography = {
   },
   // Sizes can be expanded as needed
   sizes: {
+    xs: 10,
     sm: 12,
     base: 16,
     lg: 20,
